@@ -1142,7 +1142,22 @@ function mmGo(p, anchor) {
     { threshold: .12, rootMargin: &#x27;0px 0px -40px 0px&#x27; });
   document.querySelectorAll(&#x27;.rv&#x27;).forEach(el =&gt; io.observe(el));
 &lt;/script&gt;
-&lt;/body&gt;
+&lt;script&gt;
+document.addEventListener(&#x27;click&#x27;, function (e) {
+  var a = e.target.closest ? e.target.closest(&#x27;a[href^=&quot;#&quot;]&#x27;) : null;
+  if (!a || a.hasAttribute(&#x27;onclick&#x27;)) return;
+  e.preventDefault();
+  var id = decodeURIComponent(a.getAttribute(&#x27;href&#x27;).slice(1));
+  var t = id &amp;&amp; document.getElementById(id);
+  if (!t) { window.scrollTo({ top: 0, behavior: &#x27;smooth&#x27; }); return; }
+  t.scrollIntoView({ behavior: &#x27;smooth&#x27;, block: &#x27;start&#x27; });
+  // pictures loading on the way can push the section down: correct once the scroll has settled
+  setTimeout(function () {
+    var off = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+    if (Math.abs(off) &gt; 40) t.scrollIntoView({ behavior: &#x27;smooth&#x27;, block: &#x27;start&#x27; });
+  }, 1100);
+}, true);
+&lt;/script&gt;&lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
 <script type="text/plain" id="mm-page-prelim"><!doctype html>
@@ -1783,6 +1798,22 @@ function mmGo(p, anchor) {
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+<\/script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (!a || a.hasAttribute('onclick')) return;
+  e.preventDefault();
+  var id = decodeURIComponent(a.getAttribute('href').slice(1));
+  var t = id && document.getElementById(id);
+  if (!t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // pictures loading on the way can push the section down: correct once the scroll has settled
+  setTimeout(function () {
+    var off = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+    if (Math.abs(off) > 40) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 1100);
+}, true);
 <\/script>
 </body>
 </html>
@@ -3113,6 +3144,22 @@ function mmGo(p, anchor) {
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+<\/script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (!a || a.hasAttribute('onclick')) return;
+  e.preventDefault();
+  var id = decodeURIComponent(a.getAttribute('href').slice(1));
+  var t = id && document.getElementById(id);
+  if (!t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // pictures loading on the way can push the section down: correct once the scroll has settled
+  setTimeout(function () {
+    var off = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+    if (Math.abs(off) > 40) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 1100);
+}, true);
 <\/script>
 </body>
 </html>

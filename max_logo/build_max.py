@@ -70,6 +70,39 @@ page = page[:a] + body.strip() + js + page[b:]
 assert '</script>' not in page.replace('<\\/script>', ''), 'unescaped </script> inside the page block'
 
 s = s[:start] + page + s[end:]
+
+# Every page runs inside a srcdoc iframe, where a plain "#section" link resolves against the
+# Squarespace page's URL and loads that page into the frame (the portfolio vanishes). This makes
+# in-page links scroll instead, on all three pages. Links with onclick (mmGo page switches) are left alone.
+ANCHOR_FIX = """<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (!a || a.hasAttribute('onclick')) return;
+  e.preventDefault();
+  var id = decodeURIComponent(a.getAttribute('href').slice(1));
+  var t = id && document.getElementById(id);
+  if (!t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // pictures loading on the way can push the section down: correct once the scroll has settled
+  setTimeout(function () {
+    var off = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+    if (Math.abs(off) > 40) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 1100);
+}, true);
+</script>"""
+import html as _html
+a_ = s.index('<iframe'); b_ = s.index('></iframe>', a_)
+main = s[a_:b_]
+assert main.count('&lt;/body&gt;') == 1
+main = main.replace('&lt;/body&gt;', _html.escape(ANCHOR_FIX, quote=True) + '&lt;/body&gt;')
+s = s[:a_] + main + s[b_:]
+for pid in ('prelim', 'final'):
+    st = s.index(f'<script type="text/plain" id="mm-page-{pid}">')
+    en = s.index('</html>\n</script>', st)
+    blk = s[st:en]
+    assert blk.count('</body>') == 1, pid
+    blk = blk.replace('</body>', ANCHOR_FIX.replace('</script>', '<\\/script>') + '\n</body>')
+    s = s[:st] + blk + s[en:]
 s = s.replace('<title>Final Project — Maximilian Matuzani</title>', '<title>Spectrophobia — Final Project — Maximilian Matuzani</title>')
 open(OUT, 'w', encoding='utf-8').write(s)
 print(OUT, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
