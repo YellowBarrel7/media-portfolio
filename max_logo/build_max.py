@@ -26,7 +26,7 @@ for folder in (MEDIA, os.path.join(MEDIA, 'moodboards')):
             if f.lower().endswith(('.png', '.jpg', '.jpeg')):
                 imgs.setdefault(os.path.splitext(f)[0], os.path.join(folder, f))
 imgs['mm_logo_polished'] = os.path.join(HERE, 'mm_logo.png')
-WIDE = {'mm_logo_polished': 1600, 'mm_ident3d_poster': 1280}
+WIDE = {'mm_logo_polished': 1600, 'mm_ident3d_poster': 1280, 'halloween_house': 1400, 'shining_aerial': 1400, 'shining_lake': 1400}
 
 body = open(os.path.join(HERE, 'final_page_body.html'), encoding='utf-8').read()
 # {include:file.html} pulls in a generated snippet (e.g. the storyboard)
