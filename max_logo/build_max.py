@@ -1,6 +1,6 @@
 # Builds a Max_Media_Studies_portfolio<N>.html from v4 + the Final Project page sources in this folder
 # (final_page_body.html, final_page_extra.css, images in max_final_media/).
-#   python build_max.py                      -> writes Max_Media_Studies_portfolio6.html
+#   python build_max.py                      -> writes Max_Media_Studies_portfolio7.html
 #   python build_max.py path\to\out.html     -> writes there instead (used to test the build)
 # Same steps as build_max_v5.py; images can be .png or .jpg, and {img:name} may also point at max_final_media/moodboards/.
 import base64, io, os, re, sys
@@ -9,7 +9,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'Max_Media_Studies_portfolio4.html')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'Max_Media_Studies_portfolio6.html')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'Max_Media_Studies_portfolio7.html')
 MEDIA = os.path.join(ROOT, 'max_final_media')
 
 def jpeg_uri(path, width=1100, q=84):
@@ -26,7 +26,7 @@ for folder in (MEDIA, os.path.join(MEDIA, 'moodboards')):
             if f.lower().endswith(('.png', '.jpg', '.jpeg')):
                 imgs.setdefault(os.path.splitext(f)[0], os.path.join(folder, f))
 imgs['mm_logo_polished'] = os.path.join(HERE, 'mm_logo.png')
-WIDE = {'mm_logo_polished': 1600}
+WIDE = {'mm_logo_polished': 1600, 'mm_ident3d_poster': 1280}
 
 body = open(os.path.join(HERE, 'final_page_body.html'), encoding='utf-8').read()
 # {include:file.html} pulls in a generated snippet (e.g. the storyboard)
@@ -37,7 +37,7 @@ def img_sub(m):
         return jpeg_uri(imgs[name], 820, 78)
     return jpeg_uri(imgs[name], WIDE.get(name, 1100))
 body = re.sub(r'\{img:(\w+)\}', img_sub, body)
-vid = 'data:video/mp4;base64,' + base64.b64encode(open(os.path.join(HERE, 'mm_logo_ident_web.mp4'), 'rb').read()).decode()
+vid = 'data:video/mp4;base64,' + base64.b64encode(open(os.path.join(HERE, 'mm_logo_ident_3d_web.mp4'), 'rb').read()).decode()
 body = body.replace('{vid:ident}', vid)
 assert '{img:' not in body and '{vid:' not in body
 
